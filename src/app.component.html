@@ -1,0 +1,127 @@
+<div class="min-h-screen flex flex-col md:flex-row text-gray-800 dark:text-gray-200">
+  @if (!isAuthenticated()) {
+    <div class="w-full h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
+      <app-login></app-login>
+    </div>
+  } @else {
+    <!-- Sidebar -->
+    <aside class="w-full md:w-64 bg-white dark:bg-gray-800 shadow-md flex-shrink-0">
+      <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+        <h2 class="text-2xl font-bold text-indigo-600 dark:text-indigo-400">لوحة التحكم</h2>
+      </div>
+      <nav class="p-4">
+        <ul>
+          <li>
+            <a (click)="navigate('dashboard')" href="javascript:void(0)" 
+               [class]="'flex items-center p-3 my-1 rounded-lg transition-colors duration-200 ' + (currentPage() === 'dashboard' ? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300' : 'hover:bg-gray-200 dark:hover:bg-gray-700')">
+              <i class="fas fa-chart-pie w-6 text-center"></i>
+              <span class="mr-4">لوحة القيادة</span>
+            </a>
+          </li>
+          <li>
+            <a (click)="navigate('upload')" href="javascript:void(0)" 
+               [class]="'flex items-center p-3 my-1 rounded-lg transition-colors duration-200 ' + (currentPage() === 'upload' ? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300' : 'hover:bg-gray-200 dark:hover:bg-gray-700')">
+              <i class="fas fa-upload w-6 text-center"></i>
+              <span class="mr-4">رفع فيديو جديد</span>
+            </a>
+          </li>
+          <li>
+            <a (click)="navigate('videos')" href="javascript:void(0)" 
+               [class]="'flex items-center p-3 my-1 rounded-lg transition-colors duration-200 ' + (currentPage() === 'videos' ? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300' : 'hover:bg-gray-200 dark:hover:bg-gray-700')">
+              <i class="fas fa-video w-6 text-center"></i>
+              <span class="mr-4">إدارة الفيديوهات</span>
+            </a>
+          </li>
+          <li>
+            <a (click)="navigate('users')" href="javascript:void(0)" 
+               [class]="'flex items-center p-3 my-1 rounded-lg transition-colors duration-200 ' + (currentPage() === 'users' ? 'bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300' : 'hover:bg-gray-200 dark:hover:bg-gray-700')">
+              <i class="fas fa-users w-6 text-center"></i>
+              <span class="mr-4">إدارة المستخدمين</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="p-4 mt-auto border-t border-gray-200 dark:border-gray-700">
+        <a (click)="logout()" href="javascript:void(0)" class="flex items-center p-3 my-1 rounded-lg text-red-500 hover:bg-red-100 dark:hover:bg-red-900 transition-colors duration-200">
+          <i class="fas fa-sign-out-alt w-6 text-center"></i>
+          <span class="mr-4">تسجيل الخروج</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-6 md:p-10 bg-gray-100 dark:bg-gray-900 overflow-y-auto">
+      @switch (currentPage()) {
+        @case ('dashboard') {
+          <app-dashboard></app-dashboard>
+        }
+        @case ('upload') {
+          <app-upload></app-upload>
+        }
+        @case ('videos') {
+          <app-videos (watchVideo)="playVideo($event)" (editVideo)="handleEditVideo($event)"></app-videos>
+        }
+        @case ('users') {
+          <app-users></app-users>
+        }
+      }
+    </main>
+  }
+
+  <!-- Video Player Modal -->
+  @if (selectedVideo(); as video) {
+    <div class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 animate-fade-in" (click)="closePlayer()">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-2xl w-11/12 md:w-3/4 lg:w-1/2 p-4 animate-scale-up" (click)="$event.stopPropagation()">
+        <div class="flex justify-between items-center pb-3 border-b border-gray-200 dark:border-gray-700">
+          <h3 class="text-xl font-semibold">{{ video.description }}</h3>
+          <button (click)="closePlayer()" class="text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 text-2xl">&times;</button>
+        </div>
+        <div class="mt-4">
+          <video class="w-full rounded" controls autoplay>
+            <source [src]="video.video_path" type="video/mp4">
+            متصفحك لا يدعم عرض الفيديو.
+          </video>
+        </div>
+        <div class="mt-4 text-sm text-gray-600 dark:text-gray-400">
+          <p><strong>الرافع:</strong> {{ dataService.getUserById(video.user_id)?.username }}</p>
+          <p><strong>تاريخ الرفع:</strong> {{ video.upload_timestamp | date:'short' }}</p>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Video Edit Modal -->
+  @if (videoToEdit(); as video) {
+    <div class="fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 animate-fade-in" (click)="cancelEdit()">
+      <div class="bg-white dark:bg-gray-800 rounded-lg shadow-2xl w-11/12 md:w-2/3 lg:w-1/2 p-4 animate-scale-up" (click)="$event.stopPropagation()">
+        <div class="flex justify-between items-center pb-3 border-b border-gray-200 dark:border-gray-700">
+          <h3 class="text-xl font-semibold">تعديل وصف الفيديو</h3>
+          <button (click)="cancelEdit()" class="text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 text-2xl">&times;</button>
+        </div>
+        <div class="mt-4">
+          <form (ngSubmit)="saveVideoDescription()">
+            <div>
+              <label for="videoDescription" class="block text-sm font-medium text-gray-700 dark:text-gray-300">الوصف</label>
+              <div class="mt-1">
+                <textarea id="videoDescription" name="videoDescription" rows="4" required [(ngModel)]="editedDescription"
+                          class="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 mt-1 block w-full sm:text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-200"
+                          placeholder="أضف شرحاً نصياً للفيديو..."></textarea>
+              </div>
+            </div>
+            <div class="mt-6 flex justify-end space-x-2 space-x-reverse">
+              <button type="button" (click)="cancelEdit()"
+                      class="px-4 py-2 text-sm font-medium text-gray-700 bg-white dark:bg-gray-600 dark:text-gray-200 border border-gray-300 dark:border-gray-500 rounded-md shadow-sm hover:bg-gray-50 dark:hover:bg-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                إلغاء
+              </button>
+              <button type="submit"
+                      [disabled]="!editedDescription()"
+                      [class]="'px-4 py-2 text-sm font-medium text-white border border-transparent rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ' + (!editedDescription() ? 'bg-indigo-400 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700')">
+                حفظ التغييرات
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+</div>

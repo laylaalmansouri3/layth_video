@@ -1,0 +1,93 @@
+<div class="animate-fade-in">
+  <h1 class="text-3xl font-bold mb-6 text-gray-800 dark:text-gray-100">رفع فيديو جديد</h1>
+
+  <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 md:p-8">
+    <form (ngSubmit)="onSubmit()" #uploadForm="ngForm">
+      <div class="space-y-6">
+        <!-- File Input -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">ملف الفيديو</label>
+          <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-md">
+            <div class="space-y-1 text-center">
+              <i class="fas fa-video mx-auto h-12 w-12 text-gray-400"></i>
+              <div class="flex text-sm text-gray-600 dark:text-gray-400">
+                <label for="file-upload" class="relative cursor-pointer bg-white dark:bg-gray-800 rounded-md font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 dark:ring-offset-gray-800 focus-within:ring-indigo-500">
+                  <span>اختر ملفًا</span>
+                  <input id="file-upload" name="file-upload" type="file" class="sr-only" (change)="onFileSelected($event)" accept="video/*" #fileInput>
+                </label>
+                <p class="pr-1">أو اسحبه وأفلته هنا</p>
+              </div>
+              <p class="text-xs text-gray-500 dark:text-gray-500">
+                MP4, MOV, AVI حتى 100MB
+              </p>
+            </div>
+          </div>
+          @if (selectedFile(); as file) {
+            <div class="mt-3 text-sm text-green-700 dark:text-green-300">
+              <i class="fas fa-check-circle mr-1 ml-1"></i>
+              تم اختيار الملف: <span class="font-medium">{{ file.name }}</span> ({{ (file.size / 1024 / 1024).toFixed(2) }} MB)
+            </div>
+          }
+        </div>
+
+        <!-- Description Input -->
+        <div>
+          <label for="description" class="block text-sm font-medium text-gray-700 dark:text-gray-300">الوصف</label>
+          <div class="mt-1">
+            <textarea id="description" name="description" rows="3" required [(ngModel)]="description"
+                      class="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 mt-1 block w-full sm:text-sm border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-200"
+                      placeholder="أضف شرحاً نصياً للفيديو..."></textarea>
+          </div>
+        </div>
+
+        <!-- Progress Bar and Status -->
+        @if (uploadStatus() !== 'idle') {
+          <div class="space-y-2">
+             @if (uploadStatus() === 'uploading') {
+              <div class="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <p class="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">
+                    <i class="fas fa-file-video mr-2 ml-2 text-indigo-500"></i>
+                    {{ selectedFile()?.name }}
+                  </p>
+                  <span class="text-sm font-semibold text-indigo-600 dark:text-indigo-400">{{ uploadProgress() }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3 dark:bg-gray-700 overflow-hidden">
+                  <div class="bg-indigo-600 h-3 rounded-full transition-all duration-300 ease-linear" [style.width.%]="uploadProgress()"></div>
+                </div>
+              </div>
+             }
+             @if (uploadStatus() === 'success') {
+              <div class="p-4 text-sm text-green-700 bg-green-100 rounded-lg dark:bg-green-900 dark:bg-opacity-30 dark:text-green-300" role="alert">
+                <i class="fas fa-check-circle mr-2 ml-2"></i>
+                <span class="font-medium">نجاح!</span> تم رفع الفيديو بنجاح.
+              </div>
+             }
+             @if (uploadStatus() === 'error') {
+              <div class="p-4 text-sm text-red-700 bg-red-100 rounded-lg dark:bg-red-900 dark:bg-opacity-30 dark:text-red-300" role="alert">
+                <i class="fas fa-exclamation-triangle mr-2 ml-2"></i>
+                <span class="font-medium">فشل الرفع:</span> {{ uploadError() }}
+              </div>
+             }
+          </div>
+        }
+        
+        <!-- Submit Button -->
+        <div class="pt-2">
+          <button type="submit"
+                  [disabled]="!uploadForm.form.valid || !selectedFile() || uploadStatus() === 'uploading'"
+                  [class]="'w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white transition-transform transform hover:scale-105 ' + (!uploadForm.form.valid || !selectedFile() || uploadStatus() === 'uploading' ? 'bg-indigo-400 dark:bg-indigo-800 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500')">
+            @if (uploadStatus() === 'uploading') {
+              <i class="fas fa-spinner fa-spin mr-2 ml-2"></i>
+              <span>جاري الرفع...</span>
+            } @else {
+              <i class="fas fa-upload mr-2 ml-2"></i>
+              <span>رفع الفيديو</span>
+            }
+          </button>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
